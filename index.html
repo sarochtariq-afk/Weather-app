@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Robotic Weather</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Orbitron', sans-serif;
+}
+
+/* 🔥 Animated Background */
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(120deg,#000,#021b2d,#000);
+    background-size:400% 400%;
+    animation:bgMove 8s infinite linear;
+}
+@keyframes bgMove{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+}
+
+/* 🤖 Main Card */
+.weather-box{
+    width:380px;
+    padding:25px;
+    border-radius:18px;
+    background:rgba(0,255,255,0.06);
+    border:1px solid rgba(0,255,255,0.5);
+    box-shadow:0 0 40px rgba(0,255,255,0.7);
+    text-align:center;
+    color:#00ffff;
+}
+
+/* Title */
+.weather-box h2{
+    margin-bottom:20px;
+    letter-spacing:2px;
+}
+
+/* Input */
+.input-box{
+    display:flex;
+    gap:8px;
+}
+input{
+    flex:1;
+    padding:12px;
+    background:#000;
+    border:1px solid #00ffff;
+    border-radius:8px;
+    color:#00ffff;
+    outline:none;
+}
+button{
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:#00ffff;
+    color:#000;
+    cursor:pointer;
+    font-weight:600;
+    box-shadow:0 0 15px #00ffff;
+}
+button:hover{
+    box-shadow:0 0 30px #00ffff;
+}
+
+/* Voice Button */
+.voice{
+    background:#ff00ff;
+    box-shadow:0 0 15px #ff00ff;
+}
+
+/* Loader */
+.loader{
+    margin-top:20px;
+    display:none;
+    font-size:14px;
+    animation:blink 1s infinite;
+}
+@keyframes blink{
+    0%,100%{opacity:1}
+    50%{opacity:0.3}
+}
+
+/* Result */
+.result{
+    margin-top:20px;
+}
+.temp{
+    font-size:42px;
+    margin:10px 0;
+}
+.cold{color:#00bfff}
+.hot{color:#ff5252}
+.normal{color:#00ff99}
+
+.small{
+    font-size:13px;
+    opacity:0.8;
+}
+
+/* Mobile */
+@media(max-width:420px){
+    .weather-box{width:90%}
+}
+</style>
+</head>
+
+<body>
+
+<div class="weather-box">
+    <h2>🤖 AI WEATHER SCANNER</h2>
+
+    <div class="input-box">
+        <input type="text" id="city" placeholder="Enter City">
+        <button onclick="getWeather()">SCAN</button>
+        <button class="voice" onclick="voiceInput()">🎤</button>
+    </div>
+
+    <div class="loader" id="loader">Scanning Atmosphere...</div>
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+const apiKey = "d3d93252c53f38df1f1b2d02a0b6d585";
+
+function getWeather(){
+    let city = document.getElementById("city").value;
+    let result = document.getElementById("result");
+    let loader = document.getElementById("loader");
+
+    if(city === ""){
+        alert("City bolo ya likho 🤖");
+        return;
+    }
+
+    loader.style.display="block";
+    result.innerHTML="";
+
+    fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`)
+    .then(res=>res.json())
+    .then(data=>{
+        loader.style.display="none";
+        if(data.cod!==200){
+            result.innerHTML="City not found ❌";
+            return;
+        }
+
+        let temp = data.main.temp;
+        let tempClass = temp < 15 ? "cold" : temp > 30 ? "hot" : "normal";
+
+        result.innerHTML=`
+            <div class="temp ${tempClass}">${temp}°C</div>
+            <div>${data.weather[0].main}</div>
+            <div class="small">Humidity: ${data.main.humidity}%</div>
+            <div class="small">Wind: ${data.wind.speed} m/s</div>
+        `;
+    })
+    .catch(()=>{
+        loader.style.display="none";
+        result.innerHTML="System Error ⚠️";
+    });
+}
+
+/* 🎤 Voice Input */
+function voiceInput(){
+    if(!('webkitSpeechRecognition' in window)){
+        alert("Voice not supported");
+        return;
+    }
+    let rec = new webkitSpeechRecognition();
+    rec.lang="en-US";
+    rec.start();
+
+    rec.onresult=function(e){
+        document.getElementById("city").value = e.results[0][0].transcript;
+        getWeather();
+    }
+}
+</script>
+
+</body>
+</html>
